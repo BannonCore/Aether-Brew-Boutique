@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../AetherWardrobe/SafeStorage.cs" Link="SafeStorage.cs" />
+    <Compile Include="../../AetherWardrobe/InvisibleBracelets.cs" Link="InvisibleBracelets.cs" />
   </ItemGroup>
 </Project>

@@ -6,6 +6,16 @@ static void Check(bool ok, string message)
     if (!ok) throw new Exception(message);
 }
 
+// The equivalents are only resolved in the read-only shopping view and only for the wrists.
+foreach (uint id in new uint[] { 8693, 8694, 8695, 9545, 9546, 9547 }) {
+    Check(InvisibleBracelets.ShoppingItemId("Bracelets", id) == 9294, "Invisible wristlet alias " + id);
+    Check(InvisibleBracelets.ShoppingItemId("Right ring", id) == id, "Other slots unchanged");
+}
+Check(InvisibleBracelets.ShoppingItemId("Bracelets", 9294) == 9294, "Emperor bracelet unchanged");
+Check(InvisibleBracelets.ShoppingItemId("Bracelets", 10000) == 10000, "Unrelated bracelet unchanged");
+Check(InvisibleBracelets.ShoppingItemId("Bracelets", 0) == 0, "Empty slot unchanged");
+Console.WriteLine("Invisible bracelet checks passed.");
+
 string root = Path.Combine(Path.GetTempPath(), "BoutiqueStorageTest-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
 try {

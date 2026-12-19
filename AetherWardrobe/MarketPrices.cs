@@ -42,7 +42,7 @@ public sealed partial class Plugin
     private async Task<JToken> MarketJson(string url,CancellationToken ct)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get,url);
-        req.Headers.UserAgent.ParseAdd("AetherWardrobe/1.0.1");
+        req.Headers.UserAgent.ParseAdd("AetherWardrobe/1.0.2");
         using var response = await marketHttp.SendAsync(req,ct).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         return JToken.Parse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));

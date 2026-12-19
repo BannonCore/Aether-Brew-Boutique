@@ -246,7 +246,7 @@ public sealed partial class Plugin : IDalamudPlugin
         try {
             if (!visible) return;
             DrawBoutiqueHeader();
-            ImGui.TextUnformatted("Branding Update | v1.0.1");
+            ImGui.TextUnformatted("Boutique | v1.0.2");
             if (wardrobeSaveError.Length > 0) ImGui.TextWrapped(wardrobeSaveError);
             if (ImGui.Button("Browse Eorzea Collection")) Browse("https://ffxiv.eorzeacollection.com/glamours");
             ImGui.SameLine(); if (ImGui.Button("Restore appearance")) RestoreAppearance();

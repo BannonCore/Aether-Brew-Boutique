@@ -9,7 +9,7 @@ namespace AetherWardrobe;
 
 public sealed partial class Plugin
 {
-    private sealed record GearDetail(string Slot, uint Id, string Name, uint Icon, int Level, string Jobs, bool Untradable, int Channels, byte? A, byte? B);
+    private sealed record GearDetail(string Slot, uint Id, string Name, uint Icon, int Level, string Jobs, bool Untradable, int Channels, byte? A, byte? B, string? AppearanceAlias = null);
     private List<GearDetail> details = new();
     // Explicit selections are keyed by slot AND item, so identical rings can be selected independently.
     private readonly HashSet<(string Slot,uint Id)> selectedShoppingGear = new();
@@ -41,12 +41,22 @@ public sealed partial class Plugin
                 ulong id = o["ItemId"]!.Value<ulong>();
                 if (id == 0) continue;
                 if (id > uint.MaxValue || items.GetRowOrDefault((uint)id) is not { } item || string.IsNullOrWhiteSpace(item.Name.ToString())) { unknown++; continue; }
+                // The current appearance can resolve the shared invisible wrist model to a wedding item.
+                // Recommend the equivalent ordinary glamour item for acquisition; leave the actor untouched.
+                uint shoppingId = InvisibleBracelets.ShoppingItemId(slot.Label, (uint)id);
+                string? appearanceAlias = null;
+                if (shoppingId != (uint)id && items.GetRowOrDefault(shoppingId) is { } equivalent
+                    && !string.IsNullOrWhiteSpace(equivalent.Name.ToString())) {
+                    appearanceAlias = item.Name.ToString();
+                    item = equivalent;
+                    id = shoppingId;
+                }
                 int channels = Math.Min(2,(int)item.DyeCount);
                 byte? a = null, b = null;
                 if (channels > 0) { try { var stains = ReadStains(o); a = stains.Item1; b = stains.Item2; } catch { unknownDyes++; } }
                 string jobs = "Unknown";
                 try { jobs = item.ClassJobCategory.Value.Name.ToString(); } catch { }
-                result.Add(new(slot.Label,(uint)id,item.Name.ToString(),item.Icon,item.LevelEquip,jobs,item.IsUntradable,channels,a,b));
+                result.Add(new(slot.Label,(uint)id,item.Name.ToString(),item.Icon,item.LevelEquip,jobs,item.IsUntradable,channels,a,b,appearanceAlias));
             }
             if (detailsActor != 0 && detailsActor != actor.Actor) ResetShoppingSelection();
             selectedShoppingGear.RemoveWhere(k => !result.Any(p => p.Slot == k.Slot && p.Id == k.Id));
@@ -90,6 +100,10 @@ public sealed partial class Plugin
                     ImGui.TextColored(Tone(boutiqueTheme?0x246D98u:0x75CFFFu), p.Slot.ToUpperInvariant());
                     if(boutiqueTheme) ImGui.PushStyleColor(ImGuiCol.Text,Tone(0x382619));
                     try { ImGui.TextWrapped(p.Name); } finally { if(boutiqueTheme) ImGui.PopStyleColor(); }
+                    if (p.AppearanceAlias != null) {
+                        ImGui.TextWrapped("Invisible glamour equivalent");
+                        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Glamourer reported " + p.AppearanceAlias + ". The shopping item shown has the same invisible appearance.");
+                    }
                     ImGui.TextWrapped($"Level {p.Level} | {p.Jobs} | {(p.Untradable ? "Untradeable" : "Potentially marketable")}");
                     if(p.Channels==0) ImGui.TextWrapped("Colours: Not dyeable");
                     else {
