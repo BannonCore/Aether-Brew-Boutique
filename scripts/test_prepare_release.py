@@ -32,12 +32,26 @@ class CandidateTest(unittest.TestCase):
         prepare("BannonCore/Aether-Brew-Boutique", "a"*40, self.archive(), out)
         entry = json.loads((out / "pluginmaster.candidate.json").read_text())[0]
         self.assertEqual(entry["InternalName"], "AetherWardrobe")
+        self.assertEqual(entry["IconUrl"], self.manifest["IconUrl"])
+        with zipfile.ZipFile(out / "latest.zip") as z:
+            packaged = json.loads(z.read("AetherWardrobe.json"))
+            self.assertEqual(packaged["IconUrl"], entry["IconUrl"])
         self.assertTrue(entry["DownloadLinkInstall"].endswith(f"/v{self.manifest['AssemblyVersion']}/latest.zip"))
         self.assertEqual(entry["DownloadLinkInstall"], entry["DownloadLinkUpdate"])
         self.assertEqual((ROOT / "pluginmaster.json").read_bytes(), initial_index)
         self.assertTrue((out / "candidate.json").is_file())
         with zipfile.ZipFile(out / "Aether-Brew-Boutique-Companion.zip") as z:
             self.assertIn("Companion/manifest.json", z.namelist())
+
+    def test_missing_icon_url_rejected(self):
+        manifest = dict(self.manifest)
+        del manifest["IconUrl"]
+        with self.assertRaises(ValueError):
+            validate_archive(self.archive(manifest), self.manifest)
+
+    def test_wrong_icon_url_rejected(self):
+        with self.assertRaises(ValueError):
+            validate_archive(self.archive(dict(self.manifest, IconUrl="https://example.invalid/icon.png")), self.manifest)
 
     def test_wrong_version_rejected(self):
         with self.assertRaises(ValueError):

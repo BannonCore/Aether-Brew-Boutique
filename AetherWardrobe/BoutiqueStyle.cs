@@ -55,7 +55,7 @@ public sealed partial class Plugin
                 headerFailure = error == null ? "Loading embedded artwork..." : error.ToString();
             } catch (Exception ex) { headerFailure = ex.Message; }
         }
-        ImGui.TextUnformatted("AETHER BREW BOUTIQUE | v0.9.7.1");
+        ImGui.TextUnformatted("AETHER BREW BOUTIQUE | v1.0.1");
         ImGui.TextUnformatted("Fashion for every adventure. Styled by Bannon.");
         if (boutiqueTheme && headerFailure != null) ImGui.TextWrapped("Banner: " + headerFailure);
     }

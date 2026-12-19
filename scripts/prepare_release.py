@@ -37,7 +37,7 @@ def validate_archive(archive, expected):
         if z.read(f"{INTERNAL}.dll")[:2] != b"MZ":
             raise ValueError("DLL is not a Windows PE assembly")
         actual = json.loads(z.read(f"{INTERNAL}.json").decode("utf-8-sig"))
-        for key in ("InternalName", "Name", "AssemblyVersion", "DalamudApiLevel"):
+        for key in ("InternalName", "Name", "AssemblyVersion", "DalamudApiLevel", "IconUrl"):
             left, right = actual.get(key), expected.get(key)
             if key == "AssemblyVersion":
                 left, right = normalize_version(left), normalize_version(right)
@@ -76,7 +76,7 @@ def prepare(repo, commit, archive, out):
         "ApplicableVersion", "DalamudApiLevel", "Punchline")}
     entry.update(RepoUrl=url, IsHide=False, IsTestingExclusive=False,
                  DownloadLinkInstall=download, DownloadLinkUpdate=download,
-                 IconUrl=f"https://raw.githubusercontent.com/{repo}/{commit}/AetherWardrobe/Assets/PluginIcon.png",
+                 IconUrl=actual["IconUrl"],
                  LastUpdate=str(int(time.time())))
     (out / "pluginmaster.candidate.json").write_text(json.dumps([entry], indent=2) + "\n", encoding="utf-8")
     with zipfile.ZipFile(out / "Aether-Brew-Boutique-Companion.zip", "w", zipfile.ZIP_DEFLATED) as z:
