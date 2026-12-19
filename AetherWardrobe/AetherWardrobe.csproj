@@ -1,0 +1,14 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Version>0.9.7.2</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets/BoutiqueHeader.png" LogicalName="AetherWardrobe.BoutiqueHeader.png" />
+    <None Update="Assets/*" CopyToOutputDirectory="PreserveNewest" />
+      <EmbeddedResource Include="Assets/heading-*.png;Assets/boutique-mascot.png" />
+  </ItemGroup>
+</Project>
