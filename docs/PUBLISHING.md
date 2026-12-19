@@ -1,12 +1,12 @@
 # Maintainer guide: first GitHub release
 
-This package is a repository starter for the **v0.9.7.2** branding build. It is not a compiled release. It never uploads files or activates itself automatically. Use your BannonCore account, and review the code and image/data rights before publishing anything publicly.
+The repository is already set up. The current candidate is **v1.0.0 - Grand Opening Edition**. It is not a compiled release. It never uploads files or activates itself automatically. Use your BannonCore account, and review the code and image/data rights before publishing anything publicly.
 
 ## 1. Create the GitHub repository
 
 1. Sign into GitHub. Create a new repository named **Aether-Brew-Boutique** under your BannonCore account, default branch **main**. It must eventually be public so Dalamud can read the index and download releases. You can start private and change visibility after review.
 2. Extract the repository starter ZIP. Upload the **contents** of its Aether-Brew-Boutique folder into the repository root, including the hidden .github directory (show hidden files if necessary). Using GitHub Desktop or Git avoids accidentally omitting that folder. Do not put the outer folder itself inside the repository.
-3. Confirm the root contains README.md, pluginmaster.json, AetherWardrobe/, docs/, scripts/, .github/workflows/build.yml, and .gitignore. The plugin index contains only [] deliberately.
+3. Confirm the root contains README.md, pluginmaster.json, AetherWardrobe/, docs/, scripts/, .github/workflows/build.yml, and .gitignore. For future updates, preserve the existing live index until a new candidate is tested.
 4. If you use another username/repository name, edit the installation URL in README.md to match before sharing. The candidate manifest uses the actual GitHub repository name automatically.
 
 ## 2. Build a candidate
@@ -27,7 +27,7 @@ If the build or validation fails, do not publish. Send the full failing step/err
 
 Back up your existing AetherWardrobe configuration using Preferences > Photo folder, then copy its parent folder with the game closed. Extract **latest.zip** into a versioned folder. Disable the previous development plugin, remove its old Dev Plugin Locations entry and add the newly extracted AetherWardrobe.dll. Enable it and test:
 
-- Plugin opens, both commands work, and version displays 0.9.7.2.
+- Plugin opens, both commands work, and version matches the candidate tag.
 - Glamours, favourites and photos survive; Chrome import works.
 - Try On, restore and both dye channels work.
 - Shopping bag, live prices, inventory, and acquisition navigation work.
@@ -39,10 +39,10 @@ Use only the artifact from the exact run you tested. Keep a copy of the previous
 
 This step intentionally requires the maintainer to act; a successful build by itself is NOT approval.
 
-1. In GitHub, open Releases > Draft a new release. Use the exact tag shown in candidate.json (initially v0.9.7.2). Set the tag target to the exact source commit listed in candidate.json. Attach **latest.zip**, the Companion ZIP and installation PDF. This is an experimental pre-release; explicitly mark it as such.
+1. In GitHub, open Releases > Draft a new release. Use the exact tag shown in candidate.json (for this update v1.0.0). Set the tag target to the exact source commit listed in candidate.json. Attach **latest.zip**, the Companion ZIP and installation PDF. Keep it a pre-release until the full regression checklist passes. Do not overwrite previous version assets.
 2. Publish the release. Verify the direct versioned latest.zip URL in pluginmaster.candidate.json downloads the exact tested ZIP without signing in. Verify its SHA-256 against candidate.json (PowerShell: Get-FileHash latest.zip -Algorithm SHA256).
 3. Only when that works: replace the root pluginmaster.json in GitHub with the contents of pluginmaster.candidate.json (not its filename). Commit on main, and update the release status in README.md after the installation test passes. The repository URL now has a genuine installation entry rather than an empty list.
-4. Remove your development plugin location before testing a normal in-game install. Add the raw pluginmaster.json URL via /xlsettings > Experimental > Custom Plugin Repositories, then locate and install Aether Brew Boutique using /xlplugins. If it fails, restore the previous index (empty for first release), revert to your development DLL, and investigate before inviting anyone else.
+4. Remove your development plugin location before testing a normal in-game install. Add the raw pluginmaster.json URL via /xlsettings > Experimental > Custom Plugin Repositories, then locate and install Aether Brew Boutique using /xlplugins. If it fails, restore the previous working index, revert to your development DLL, and investigate before inviting anyone else.
 
 ## Future versions
 

@@ -1,3 +1,13 @@
+# v1.0.0 - Grand Opening Edition (release candidate)
+
+- Rolling last-good backups on successful saved-data replacement, using a temporary file and atomic replacement.
+- Block writes to a data file when its JSON cannot be loaded; warn the user rather than silently replacing it.
+- A failed wardrobe write stays visible and can be retried from Preferences.
+- Failed companion bundles are not repeatedly retried automatically unless the file changes; manual import retries them.
+- Photo writes use a temporary file before moving into place.
+- Branding, data paths, commands, API level, gallery, dye previews, acquisition logic, and shopping workflows retained.
+- New direct Dalamud installation guide and offline storage-check project; final CI and in-game tests required.
+
 # Aether Brew Boutique v0.9.7.2 — Branding update
 
 Formerly AetherWardrobe. The displayed plugin name, manifest, build message and copied market estimate now use Aether Brew Boutique. Use /aetherbrewboutique or the existing /aetherwardrobe command. InternalName, AetherWardrobe.dll, namespace, resource names, saved configuration and import filename format remain unchanged to preserve compatibility. Optional Chrome Companion v0.3.1 is a naming-only update; working v0.3.0 installations remain compatible. No shopping, inventory, acquisition, gallery or dye behavior changes. Build and test on Windows before replacing a working version.

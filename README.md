@@ -13,9 +13,9 @@ An unofficial FFXIV glamour wardrobe and shopping assistant, from the Aether Bre
 
 ## Installing through Dalamud
 
-**Release status:** preparation for the first public release. The index is intentionally empty until a compiled build has passed in-game tests and the maintainer publishes it. Do not treat the source ZIP as an installable plugin.
+**Release status:** the first repository build (v0.9.7.2) has been installed and tested. The 1.0.0 Grand Opening candidate is undergoing final checks. The repository index points to the latest approved installable release; source ZIPs are not plugin installers.
 
-Once a release is announced:
+To install the approved release:
 
 1. Open FFXIV through a compatible XIVLauncher/Dalamud installation.
 2. Enter `/xlsettings` and open Experimental > Custom Plugin Repositories.
@@ -32,7 +32,7 @@ Download the Companion ZIP from Releases when available, extract into a permanen
 
 ## Compatibility and limitations
 
-- Current source candidate: **0.9.7.2**, Dalamud API 15, .NET 10, Windows x64. No v1.0.0 stability claim yet.
+- Current source candidate: **1.0.0 Grand Opening Edition**, Dalamud API 15, .NET 10, Windows x64. Final build and in-game regression testing required.
 - Market comparisons are designed around **Sephirot and Materia**, not a dynamic home-world selector.
 - Universalis estimates can be stale; saved inventories may also be stale. Some acquisition sources, seasonal rewards and eligibility are not indexed.
 - The plugin previews appearances through existing plugins and can open native acquisition interfaces; it does not make purchases.
@@ -41,7 +41,7 @@ Download the Companion ZIP from Releases when available, extract into a permanen
 
 ## Documentation
 
-- [Existing source-installation / upgrade guide](docs/Aether_Brew_Boutique_Installation_Guide.pdf)
+- [Installation and upgrade guide](docs/Aether_Brew_Boutique_Installation_Guide.pdf)
 - [Maintainer publishing instructions](docs/PUBLISHING.md)
 - [Release history](docs/CHANGELOG.md)
 

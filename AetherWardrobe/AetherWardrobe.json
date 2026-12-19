@@ -2,9 +2,9 @@
   "Author": "Aether Brew Boutique",
   "Name": "Aether Brew Boutique",
   "InternalName": "AetherWardrobe",
-  "AssemblyVersion": "0.9.7.2",
+  "AssemblyVersion": "1.0.0",
   "DalamudApiLevel": 15,
   "ApplicableVersion": "any",
   "Punchline": "Aether Brew Boutique \u2014 Fashion for every adventure.",
-  "Description": "Your glamour gallery, fitting room, live dye studio and shopping assistant for FFXIV. Experimental pre-release."
+  "Description": "Your glamour gallery, fitting room, live dye studio and shopping assistant for FFXIV. Unofficial plugin."
 }

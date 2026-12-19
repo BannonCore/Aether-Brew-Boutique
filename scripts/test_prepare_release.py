@@ -1,5 +1,8 @@
 """Offline fixture tests; the fake DLL is only a test stub, never a release."""
 import json
+import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -51,6 +54,15 @@ class CandidateTest(unittest.TestCase):
     def test_framework_dll_rejected(self):
         with self.assertRaises(ValueError):
             validate_archive(self.archive(entries={"AetherWardrobe.dll": b"MZ", "Dalamud.dll": b"MZ"}), self.manifest)
+
+class StorageTest(unittest.TestCase):
+    def test_csharp_storage(self):
+        if not shutil.which("dotnet"):
+            if os.environ.get("GITHUB_ACTIONS") == "true":
+                self.fail("CI must run the .NET storage checks")
+            self.skipTest(".NET SDK is not installed locally")
+        subprocess.run(["dotnet", "run", "--project", str(ROOT / "scripts/StorageChecks/StorageChecks.csproj"), "-c", "Release"], check=True)
+
 
 if __name__ == "__main__":
     unittest.main()
