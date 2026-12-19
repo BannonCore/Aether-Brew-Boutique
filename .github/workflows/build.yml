@@ -1,0 +1,52 @@
+name: Build boutique candidate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Test release packaging safeguards
+        run: python scripts/test_prepare_release.py
+
+      - name: Download Dalamud build references
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'dalamud.zip'
+          $folder = Join-Path $env:RUNNER_TEMP 'dalamud'
+          Invoke-WebRequest https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile $zip
+          Expand-Archive -LiteralPath $zip -DestinationPath $folder -Force
+          $dll = @(Get-ChildItem -LiteralPath $folder -Filter Dalamud.dll -File -Recurse)
+          if ($dll.Length -ne 1) { throw 'Expected a single Dalamud.dll' }
+          "DALAMUD_HOME=$($dll[0].Directory.FullName)" >> $env:GITHUB_ENV
+
+      - name: Build Release
+        run: dotnet build AetherWardrobe/AetherWardrobe.csproj -c Release --no-incremental
+
+      - name: Prepare release files
+        run: python scripts/prepare_release.py --repo "${{ github.repository }}" --commit "${{ github.sha }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boutique-candidate
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
