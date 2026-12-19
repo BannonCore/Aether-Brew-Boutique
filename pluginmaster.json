@@ -4,16 +4,16 @@
     "Name": "Aether Brew Boutique",
     "Description": "Your glamour gallery, fitting room, live dye studio and shopping assistant for FFXIV. Unofficial plugin.",
     "InternalName": "AetherWardrobe",
-    "AssemblyVersion": "1.0.0.0",
+    "AssemblyVersion": "1.0.1.0",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "Punchline": "Aether Brew Boutique \u2014 Fashion for every adventure.",
     "RepoUrl": "https://github.com/BannonCore/Aether-Brew-Boutique",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/BannonCore/Aether-Brew-Boutique/releases/download/v1.0.0/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/BannonCore/Aether-Brew-Boutique/releases/download/v1.0.0/latest.zip",
+    "DownloadLinkInstall": "https://github.com/BannonCore/Aether-Brew-Boutique/releases/download/v1.0.1/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/BannonCore/Aether-Brew-Boutique/releases/download/v1.0.1/latest.zip",
     "IconUrl": "https://raw.githubusercontent.com/BannonCore/Aether-Brew-Boutique/main/AetherWardrobe/Assets/PluginIcon.png",
-    "LastUpdate": "1797648349"
+    "LastUpdate": "1797650962"
   }
 ]
