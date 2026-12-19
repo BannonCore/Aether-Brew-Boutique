@@ -1,0 +1,15 @@
+{
+  "Author": "AetherWardrobe prototype",
+  "Name": "AetherWardrobe",
+  "InternalName": "AetherWardrobe",
+  "AssemblyVersion": "0.9.7.1",
+  "Description": "Save glamour links and request previews through Glamaholic and Glamourer. Experimental AI-generated source prototype.",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "CanUnloadAsync": false,
+  "LoadPriority": 0,
+  "Punchline": "Aether Brew Boutique — Fashion for every adventure.",
+  "AcceptsFeedback": true
+}

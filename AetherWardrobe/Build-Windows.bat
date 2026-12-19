@@ -5,7 +5,7 @@ dotnet --list-sdks | findstr /b /c:"10." >nul
 if errorlevel 1 goto nosdk
 dotnet build AetherWardrobe.csproj -c Release --no-incremental
 if errorlevel 1 goto failed
-echo Build succeeded. Aether Brew Boutique v1.0.0 DLL locations:
+echo Build succeeded. AetherWardrobe v0.9.4.2 DLL locations:
 dir /s /b "%~dp0bin\Release\AetherWardrobe.dll"
 pause
 exit /b 0

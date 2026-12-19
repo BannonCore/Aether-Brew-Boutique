@@ -42,7 +42,7 @@ public sealed partial class Plugin
     private async Task<JToken> MarketJson(string url,CancellationToken ct)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get,url);
-        req.Headers.UserAgent.ParseAdd("AetherWardrobe/1.0.0");
+        req.Headers.UserAgent.ParseAdd("AetherWardrobe/0.9.7.1");
         using var response = await marketHttp.SendAsync(req,ct).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         return JToken.Parse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
@@ -202,7 +202,7 @@ public sealed partial class Plugin
         ImGui.TextWrapped($"Known subtotal | {unknown} item types unpriced"+(selectionNotes.Count>0?" | additional exclusions below":""));
         var comparable=lines.Where(l=>l.Home!=null && l.Best!=null).ToArray();
         if(marketMateria && comparable.Length>0) ImGui.TextWrapped($"Savings on comparable items: {comparable.Sum(l=>l.Home!.Cost-l.Best!.Cost):N0} gil ({comparable.Length} item types)");
-        var copy=new List<string>{"Aether Brew Boutique market estimate - "+(marketMateria?"Materia":"Sephirot"),exactPrices ? "Fetched: "+cached.Fetched.ToString("u") : "Partial cached or pending prices"};
+        var copy=new List<string>{"AetherWardrobe market estimate - "+(marketMateria?"Materia":"Sephirot"),exactPrices ? "Fetched: "+cached.Fetched.ToString("u") : "Partial cached or pending prices"};
         DrawExclusiveBag(selectedNeeds.Select(n=>n.Id),copy);
         DrawWorldShoppingPlan(cached,selected,copy);
         DrawShoppingProgress(key,selected,copy,selectedNeeds,dyeGroups.Select(g=>new MarketNeed(g.Key,g.Key switch {52254=>"Standard Spectrum Dye",52255=>"Wide Spectrum #1 Dye",52256=>"Wide Spectrum #2 Dye",_=>g.First().Name+" dye"},g.Sum(d=>d.Count),false)).ToArray());

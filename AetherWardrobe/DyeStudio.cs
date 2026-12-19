@@ -24,7 +24,6 @@ public sealed partial class Plugin
     private string dyeSearch = "", dyeStatus = "Try on a glamour, then read current outfit.";
     private bool favouritesDyesOnly;
     private HashSet<byte>? favouriteDyes;
-    private bool dyeFavouriteReadBlocked;
     private string DyeFavoritesPath => Path.Combine(Path.GetDirectoryName(path)!, "dye-favourites.json");
     private void ClearDyeSession() { ClearGearDetails(); gear.Clear(); undoDyes.Clear(); dyeActor = 0; dyeStatus = "Read current outfit after the preview has appeared."; }
     private void LoadPalette()
@@ -37,8 +36,8 @@ public sealed partial class Plugin
                 list.Add(new((byte)row.RowId,name,row.Color));
         }
         palette = list.OrderBy(x=>x.Id).ToList();
-        try { favouriteDyes = File.Exists(DyeFavoritesPath) ? SafeStorage.Read<HashSet<byte>>(DyeFavoritesPath) : new(); }
-        catch { favouriteDyes = new(); dyeFavouriteReadBlocked = true; }
+        try { favouriteDyes = File.Exists(DyeFavoritesPath) ? JsonSerializer.Deserialize<HashSet<byte>>(File.ReadAllText(DyeFavoritesPath)) ?? new() : new(); }
+        catch { favouriteDyes = new(); }
     }
     private (int Index, ulong Actor) LocalActor()
     {
@@ -140,10 +139,9 @@ public sealed partial class Plugin
         ImGui.InputText("Search dyes",ref dyeSearch,128);
         ImGui.Checkbox("Favourite dyes only",ref favouritesDyesOnly);
         ImGui.TextUnformatted("Selected: " + DyeName(selectedDye));
-        if(dyeFavouriteReadBlocked) ImGui.TextWrapped("Saved dye favourites could not be read; saving is blocked. Restore a backup with FFXIV closed.");
         if(ImGui.Button(favouriteDyes!.Contains(selectedDye)?"Remove favourite dye":"Favourite selected dye")) {
             if(!favouriteDyes.Add(selectedDye)) favouriteDyes.Remove(selectedDye);
-            try { if(!dyeFavouriteReadBlocked) SafeStorage.Write(DyeFavoritesPath,favouriteDyes); } catch(Exception ex) { dyeStatus="Favourite save failed: " + ex.Message; }
+            try { Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.WriteAllText(DyeFavoritesPath,JsonSerializer.Serialize(favouriteDyes)); } catch(Exception ex) { dyeStatus="Favourite save failed: " + ex.Message; }
         }
         if(ImGui.BeginChild("##dyepalette",new Vector2(0,180),true)) {
             foreach(var dye in palette!.Where(d=>d.Name.Contains(dyeSearch,StringComparison.OrdinalIgnoreCase)&&(!favouritesDyesOnly||favouriteDyes.Contains(d.Id)))) {

@@ -76,7 +76,7 @@ def prepare(repo, commit, archive, out):
         "ApplicableVersion", "DalamudApiLevel", "Punchline")}
     entry.update(RepoUrl=url, IsHide=False, IsTestingExclusive=False,
                  DownloadLinkInstall=download, DownloadLinkUpdate=download,
-                 IconUrl=f"https://raw.githubusercontent.com/{repo}/{commit}/AetherWardrobe/Assets/boutique-mascot.png",
+                 IconUrl=f"https://raw.githubusercontent.com/{repo}/{commit}/AetherWardrobe/Assets/PluginIcon.png",
                  LastUpdate=str(int(time.time())))
     (out / "pluginmaster.candidate.json").write_text(json.dumps([entry], indent=2) + "\n", encoding="utf-8")
     with zipfile.ZipFile(out / "Aether-Brew-Boutique-Companion.zip", "w", zipfile.ZIP_DEFLATED) as z:

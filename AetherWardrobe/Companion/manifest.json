@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Aether Brew Boutique Companion",
-  "version": "0.3.1",
+  "name": "AetherWardrobe Companion",
+  "version": "0.3.0",
   "description": "Export a glamour link with a user-cropped visible screenshot or local photo.",
   "permissions": [
     "activeTab",

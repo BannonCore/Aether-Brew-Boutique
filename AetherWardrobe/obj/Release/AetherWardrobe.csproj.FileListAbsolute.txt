@@ -1,0 +1,8 @@
+C:\Users\natha\Desktop\AetherWardrobe\bin\Release\AetherWardrobe.deps.json
+C:\Users\natha\Desktop\AetherWardrobe\bin\Release\AetherWardrobe.dll
+C:\Users\natha\Desktop\AetherWardrobe\obj\Release\AetherWardrobe.csproj.AssemblyReference.cache
+C:\Users\natha\Desktop\AetherWardrobe\obj\Release\AetherWardrobe.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\natha\Desktop\AetherWardrobe\obj\Release\AetherWardrobe.AssemblyInfoInputs.cache
+C:\Users\natha\Desktop\AetherWardrobe\obj\Release\AetherWardrobe.AssemblyInfo.cs
+C:\Users\natha\Desktop\AetherWardrobe\obj\Release\AetherWardrobe.csproj.CoreCompileInputs.cache
+C:\Users\natha\Desktop\AetherWardrobe\obj\Release\AetherWardrobe.dll

@@ -93,19 +93,17 @@ public sealed partial class Plugin
 
     
     private string snapshotError = "";
-    private bool snapshotReadBlocked;
     private string SnapshotPath => Path.Combine(Path.GetDirectoryName(path)!, $"ownership-{snapshotCharacter}.json");
     private void LoadSnapshots(ulong character)
     {
         if(snapshotCharacter==character) return;
-        snapshotCharacter=character; storageSnapshots=new(); snapshotError=""; snapshotReadBlocked=false;
-        try { if(File.Exists(SnapshotPath)) storageSnapshots=SafeStorage.Read<Dictionary<string, StorageSnapshot>>(SnapshotPath); }
-        catch { snapshotReadBlocked=true; snapshotError="Saved ownership data could not be read. Disk writes are blocked for this character; restore a backup with FFXIV closed."; }
+        snapshotCharacter=character; storageSnapshots=new(); snapshotError="";
+        try { if(File.Exists(SnapshotPath)) storageSnapshots=JsonSerializer.Deserialize<Dictionary<string, StorageSnapshot>>(File.ReadAllText(SnapshotPath)) ?? new(); }
+        catch { snapshotError="Could not read saved ownership data."; }
     }
     private void SaveSnapshots()
     {
-        if(snapshotReadBlocked) return;
-        try { SafeStorage.Write(SnapshotPath,storageSnapshots); snapshotError=""; }
+        try { Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.WriteAllText(SnapshotPath+".tmp",JsonSerializer.Serialize(storageSnapshots)); File.Move(SnapshotPath+".tmp",SnapshotPath,true); snapshotError=""; }
         catch { snapshotError="Could not save ownership data."; }
     }
     private void SnapshotStorage(string location, HashSet<uint> ids, Dictionary<uint, ushort[]>? stains = null)

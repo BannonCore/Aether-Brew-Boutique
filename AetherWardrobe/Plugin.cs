@@ -11,7 +11,7 @@ namespace AetherWardrobe;
 
 public sealed partial class Plugin : IDalamudPlugin
 {
-    public string Name => "Aether Brew Boutique";
+    public string Name => "AetherWardrobe";
     private readonly IDalamudPluginInterface pi;
     private readonly ICommandManager commands;
     private readonly IClientState client;
@@ -21,8 +21,6 @@ public sealed partial class Plugin : IDalamudPlugin
     private readonly string photos;
     private float photoSize = 240f;
     private bool autoImport = true;
-    private bool wardrobeReadBlocked;
-    private string wardrobeSaveError = "";
     private long nextScan;
     private readonly Dictionary<string, (long Size, long Stamp)> seenBundles = new(StringComparer.OrdinalIgnoreCase);
     private string? lastPreview;
@@ -49,19 +47,13 @@ public sealed partial class Plugin : IDalamudPlugin
         this.chat = chat; this.playerState = playerState; this.inventory = inventory; this.gameGui = gameGui; this.pi = pi; this.commands = commands; this.client = client; this.textures = textures; this.data = data; this.objects = objects;
         path = Path.Combine(pi.GetPluginConfigDirectory(), "wardrobe.json");
         photos = Path.Combine(Path.GetDirectoryName(path)!, "photos");
-        try {
-            if (File.Exists(path)) {
-                var saved = SafeStorage.Read<List<Entry>>(path);
-                entries.AddRange(saved.Where(e => e != null && Normalize(e.Url ?? "") != null).Select(e => e with { Url = Normalize(e.Url)!, Title = e.Title ?? "Untitled", Tags = e.Tags ?? "", Author = e.Author ?? "" }).DistinctBy(e => e.Url));
-            }
-        }
-        catch (Exception ex) {
-            wardrobeReadBlocked = true;
-            wardrobeSaveError = "Wardrobe could not be loaded. Saving and imports are blocked to protect your data. Restore a backup with FFXIV closed. " + ex.Message;
-        }
+        try { if (File.Exists(path)) {
+            entries.AddRange((JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(path)) ?? new()).Where(e => e != null && Normalize(e.Url ?? "") != null).Select(e => e with { Url = Normalize(e.Url)!, Title = e.Title ?? "Untitled", Tags = e.Tags ?? "", Author = e.Author ?? "" }).DistinctBy(e => e.Url));
+            if (!File.Exists(path + ".v01.bak")) File.Copy(path, path + ".v01.bak");
+        } }
+        catch (Exception ex) { status = "Could not read wardrobe: " + ex.Message; }
 
-        commands.AddHandler("/aetherwardrobe", new CommandInfo((_, _) => open = !open) { HelpMessage = "Open Aether Brew Boutique (legacy command)." });
-        commands.AddHandler("/aetherbrewboutique", new CommandInfo((_, _) => open = !open) { HelpMessage = "Open Aether Brew Boutique." });
+        commands.AddHandler("/aetherwardrobe", new CommandInfo((_, _) => open = !open) { HelpMessage = "Open your glamour wardrobe." });
         pi.UiBuilder.Draw += Draw;
         pi.UiBuilder.OpenMainUi += Show;
         pi.UiBuilder.OpenConfigUi += Show;
@@ -69,12 +61,8 @@ public sealed partial class Plugin : IDalamudPlugin
     private void Show() => open = true;
     private void Save()
     {
-        if (wardrobeReadBlocked) return;
-        try {
-            SafeStorage.Write(path, entries);
-            wardrobeSaveError = "";
-        }
-        catch (Exception ex) { wardrobeSaveError = "Wardrobe save failed. Changes are not saved; retry in Preferences. " + ex.Message; }
+        try { Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true })); File.Move(path + ".tmp", path, true); }
+        catch (Exception ex) { status = "Save failed: " + ex.Message; }
     }
     private static string? Normalize(string input)
     {
@@ -123,12 +111,10 @@ public sealed partial class Plugin : IDalamudPlugin
     private string? PhotoFile(Entry e) => new[] { ".png", ".jpg", ".jpeg", ".webp" }.Select(ext => Path.Combine(photos, e.Url.Split('/').Last() + ext)).FirstOrDefault(File.Exists);
     private void ImportBundles(bool automatic = false)
     {
-        if (wardrobeReadBlocked) return;
         int imported = 0, skipped = 0, failed = 0;
         int examined = 0;
         try {
             foreach (var file in Directory.EnumerateFiles(importFolder.Trim().Trim('"'), "AetherWardrobe-*.json")) {
-                (long Size, long Stamp)? attempted = null;
                 try {
                     var info = new FileInfo(file);
                     var fingerprint = (info.Length, info.LastWriteTimeUtc.Ticks);
@@ -136,7 +122,6 @@ public sealed partial class Plugin : IDalamudPlugin
                     if (automatic && DateTime.UtcNow - info.LastWriteTimeUtc < TimeSpan.FromSeconds(2)) continue;
                     if (automatic && examined >= 8) break;
                     examined++;
-                    attempted = fingerprint;
                     if (info.Length > 10 * 1024 * 1024) throw new InvalidDataException("Bundle too large");
                     var bundle = JsonSerializer.Deserialize<Bundle>(File.ReadAllText(file));
                     var link = Normalize(bundle?.Url ?? "");
@@ -152,11 +137,7 @@ public sealed partial class Plugin : IDalamudPlugin
                     if (!changed) { skipped++; continue; }
                     if (index < 0) entries.Insert(0, entry); else entries[index] = entry;
                     imported++;
-                } catch {
-                    // A bad bundle must not block later downloads. Manual import always retries it.
-                    if (attempted is { } failedFingerprint) seenBundles[file] = failedFingerprint;
-                    failed++;
-                }
+                } catch { failed++; }
             }
             if (imported > 0) { Save(); page = 0; }
             if (!automatic || imported > 0 || failed > 0) {
@@ -171,11 +152,7 @@ public sealed partial class Plugin : IDalamudPlugin
         string ext = data[0] == 0xff && data[1] == 0xd8 && data[2] == 0xff ? ".jpg" : data.AsSpan(0,8).SequenceEqual(new byte[]{137,80,78,71,13,10,26,10}) ? ".png" : throw new InvalidDataException("Use a PNG or JPEG photo");
         Directory.CreateDirectory(photos);
         var dest = Path.Combine(photos, e.Url.Split('/').Last() + ext);
-        if (!File.Exists(dest)) {
-            var temp = dest + ".tmp";
-            try { File.WriteAllBytes(temp, data); File.Move(temp, dest, false); }
-            finally { try { if (File.Exists(temp)) File.Delete(temp); } catch { } }
-        }
+        if (!File.Exists(dest)) File.WriteAllBytes(dest, data);
     }
     private void ImportLocal()
     {
@@ -233,7 +210,7 @@ public sealed partial class Plugin : IDalamudPlugin
     {
         if (!client.IsLoggedIn && wasLoggedIn) { restoreDesign = ""; lastPreview = null; ResetShoppingSelection(); ClearOwnership(); ClearDyeSession(); }
         wasLoggedIn = client.IsLoggedIn;
-        if (!wardrobeReadBlocked && autoImport && Environment.TickCount64 >= nextScan) {
+        if (autoImport && Environment.TickCount64 >= nextScan) {
             nextScan = Environment.TickCount64 + 5000;
             ImportBundles(true);
         }
@@ -246,8 +223,7 @@ public sealed partial class Plugin : IDalamudPlugin
         try {
             if (!visible) return;
             DrawBoutiqueHeader();
-            ImGui.TextUnformatted("Grand Opening Edition | v1.0.0");
-            if (wardrobeSaveError.Length > 0) ImGui.TextWrapped(wardrobeSaveError);
+            ImGui.TextUnformatted("Signature Boutique | v0.9.7.1");
             if (ImGui.Button("Browse Eorzea Collection")) Browse("https://ffxiv.eorzeacollection.com/glamours");
             ImGui.SameLine(); if (ImGui.Button("Restore appearance")) RestoreAppearance();
             if (status != "Request sent. Check the receiving plugin for results." || boutiquePage == 3) ImGui.TextWrapped(status);
@@ -263,7 +239,6 @@ public sealed partial class Plugin : IDalamudPlugin
     private void DrawSettings()
     {
             ImGui.Checkbox("Light Aether Brew theme", ref boutiqueTheme);
-            if (!wardrobeReadBlocked && wardrobeSaveError.Length > 0 && ImGui.Button("Retry wardrobe save")) Save();
             DrawOwnershipPreferences();
             ImGui.Checkbox("Automatically submit Market Board search (this session)", ref submitMarketSearch);
             ImGui.Checkbox("Acquisition notifications in local chat (this session)", ref acquisitionNotifications);
@@ -365,6 +340,5 @@ public sealed partial class Plugin : IDalamudPlugin
         pi.UiBuilder.Draw -= Draw; pi.UiBuilder.OpenMainUi -= Show; pi.UiBuilder.OpenConfigUi -= Show;
         DisposeMarket();
         commands.RemoveHandler("/aetherwardrobe");
-        commands.RemoveHandler("/aetherbrewboutique");
     }
 }

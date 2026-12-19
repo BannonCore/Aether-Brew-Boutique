@@ -1,10 +1,10 @@
 {
-  "Author": "Aether Brew Boutique",
-  "Name": "Aether Brew Boutique",
+  "Author": "AetherWardrobe prototype",
+  "Name": "AetherWardrobe",
   "InternalName": "AetherWardrobe",
-  "AssemblyVersion": "1.0.0",
+  "AssemblyVersion": "0.9.7.1",
   "DalamudApiLevel": 15,
   "ApplicableVersion": "any",
   "Punchline": "Aether Brew Boutique \u2014 Fashion for every adventure.",
-  "Description": "Your glamour gallery, fitting room, live dye studio and shopping assistant for FFXIV. Unofficial plugin."
+  "Description": "Save glamour links and request previews through Glamaholic and Glamourer. Experimental AI-generated source prototype."
 }

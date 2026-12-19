@@ -9,21 +9,19 @@ public sealed partial class Plugin
     private Dictionary<string,ProgressState> shoppingProgress = new();
     private ulong progressCharacter;
     private string progressNotice = "";
-    private bool progressReadBlocked;
     private bool acquisitionNotifications;
     private string ProgressPath => Path.Combine(Path.GetDirectoryName(path)!, $"shopping-progress-{progressCharacter}.json");
     private bool LoadProgress() {
         if(!client.IsLoggedIn || !playerState.IsLoaded || playerState.ContentId==0) return false;
         var id=playerState.ContentId;
         if(progressCharacter==id) return true;
-        progressCharacter=id; shoppingProgress=new(); progressNotice=""; progressReadBlocked=false;
-        try { if(File.Exists(ProgressPath)) shoppingProgress=SafeStorage.Read<Dictionary<string,ProgressState>>(ProgressPath); }
-        catch(Exception ex) { progressReadBlocked=true; progressNotice="Shopping progress could not be loaded. Disk writes blocked; restore a backup with FFXIV closed. "+ex.Message; }
+        progressCharacter=id; shoppingProgress=new(); progressNotice="";
+        try { if(File.Exists(ProgressPath)) shoppingProgress=JsonSerializer.Deserialize<Dictionary<string,ProgressState>>(File.ReadAllText(ProgressPath))??new(); }
+        catch(Exception ex) { progressNotice="Could not load shopping progress: "+ex.Message; }
         return true;
     }
     private void SaveProgress() {
-        if(progressReadBlocked) return;
-        try { SafeStorage.Write(ProgressPath,shoppingProgress); progressNotice=""; }
+        try { Directory.CreateDirectory(Path.GetDirectoryName(ProgressPath)!); File.WriteAllText(ProgressPath+".tmp",JsonSerializer.Serialize(shoppingProgress)); File.Move(ProgressPath+".tmp",ProgressPath,true); }
         catch(Exception ex) { progressNotice="Could not save shopping progress: "+ex.Message; }
     }
     private void DrawShoppingProgress(string bagKey,(MarketLine Line,MarketQuote? Q)[] selected,List<string> copy, MarketNeed[] gearNeeds, MarketNeed[] dyeNeeds) {
